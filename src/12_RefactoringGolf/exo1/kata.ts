@@ -6,71 +6,58 @@ export class Game {
     private _toto: Board = new Board();
 
     public Play(symbol: string, x: number, y: number): void {
-//if first move
-        if (this._lastSymbol == ' ') {
-            //if player is X
-            if (symbol == 'O') {
-                throw new Error('Invalid first player');
-            }
-        }
-//if not first move but player repeated
-        else if (symbol == this._lastSymbol) {
-            throw new Error('Invalid next player');
-        }
-//if not first move but play on an already played tile
-        else if (this._toto.TileAt(x, y).Symbol != ' ') {
-            throw new Error('Invalid position');
-        }
+        this.validateFirstMove(symbol);
+        this.validateNextPlayer(symbol);
+        this.validatePositionAvailable(x, y);
 
-// update game state
         this._lastSymbol = symbol;
         this._toto.AddTileAt(symbol, x, y);
     }
 
     public Winner(): string {
-//if the positions in first row are taken
-        if (
-            this._toto.TileAt(0, 0)!.Symbol != ' ' &&
-            this._toto.TileAt(0, 1)!.Symbol != ' ' &&
-            this._toto.TileAt(0, 2)!.Symbol != ' '
-        ) {
-            //if first row is full with same symbol
-            if (
-                this._toto.TileAt(0, 0)!.Symbol == this._toto.TileAt(0, 1)!.Symbol &&
-                this._toto.TileAt(0, 2)!.Symbol == this._toto.TileAt(0, 1)!.Symbol
-            ) {
-                return this._toto.TileAt(0, 0)!.Symbol;
-            }
+        let winner = this.rowWinner(0);
+        if (winner != ' ') {
+            return winner;
         }
 
-//if the positions in 2nd row are taken
-        if (
-            this._toto.TileAt(1, 0)!.Symbol != ' ' &&
-            this._toto.TileAt(1, 1)!.Symbol != ' ' &&
-            this._toto.TileAt(1, 2)!.Symbol != ' '
-        ) {
-            //if middle row is full with same symbol
-            if (
-                this._toto.TileAt(1, 0)!.Symbol == this._toto.TileAt(1, 1)!.Symbol &&
-                this._toto.TileAt(1, 2)!.Symbol == this._toto.TileAt(1, 1)!.Symbol
-            ) {
-                return this._toto.TileAt(1, 0)!.Symbol;
-            }
+        winner = this.rowWinner(1);
+        if (winner != ' ') {
+            return winner;
         }
 
-//if the positions in 2nd row are taken
-        if (
-            this._toto.TileAt(2, 0)!.Symbol != ' ' &&
-            this._toto.TileAt(2, 1)!.Symbol != ' ' &&
-            this._toto.TileAt(2, 2)!.Symbol != ' '
-        ) {
-            //if middle row is full with same symbol
-            if (
-                this._toto.TileAt(2, 0)!.Symbol == this._toto.TileAt(2, 1)!.Symbol &&
-                this._toto.TileAt(2, 2)!.Symbol == this._toto.TileAt(2, 1)!.Symbol
-            ) {
-                return this._toto.TileAt(2, 0)!.Symbol;
-            }
+        winner = this.rowWinner(2);
+        if (winner != ' ') {
+            return winner;
+        }
+
+        return ' ';
+    }
+
+    private validateFirstMove(symbol: string): void {
+        if (this._lastSymbol == ' ' && symbol == 'O') {
+            throw new Error('Invalid first player');
+        }
+    }
+
+    private validateNextPlayer(symbol: string): void {
+        if (this._lastSymbol != ' ' && symbol == this._lastSymbol) {
+            throw new Error('Invalid next player');
+        }
+    }
+
+    private validatePositionAvailable(x: number, y: number): void {
+        if (this._lastSymbol != ' ' && this._toto.TileAt(x, y).Symbol != ' ') {
+            throw new Error('Invalid position');
+        }
+    }
+
+    private rowWinner(row: number): string {
+        const a = this._toto.TileAt(row, 0).Symbol;
+        const b = this._toto.TileAt(row, 1).Symbol;
+        const c = this._toto.TileAt(row, 2).Symbol;
+
+        if (a != ' ' && b != ' ' && c != ' ' && a == b && b == c) {
+            return a;
         }
 
         return ' ';
@@ -100,10 +87,8 @@ class Board {
     }
 
     public AddTileAt(symbol: string, x: number, y: number): void {
-//@ts-ignore
-        const tile: Tile = {X: x, Y: y, Symbol: symbol};
-
-        this._plays.find((t: Tile) => t.X == x && t.Y == y)!.Symbol = symbol;
+        const existing = this._plays.find((t: Tile) => t.X == x && t.Y == y)!;
+        existing.Symbol = symbol;
     }
 }
 
